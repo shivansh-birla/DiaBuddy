@@ -1,0 +1,6 @@
+{
+  "name": "GlucoAI: Smart Glucose Tracker",
+  "description": "An AI-powered blood sugar and insulin tracking application that identifies patterns and trends in your data to help you manage diabetes more effectively.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

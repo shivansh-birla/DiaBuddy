@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidReading(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.value is number &&
+             data.type in ['fasting', 'post-meal', 'hba1c'] &&
+             data.timestamp is string &&
+             (!('insulin' in data) || data.insulin is number) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             (!('mealTime' in data) || data.mealTime is string);
+    }
+
+    match /readings/{readingId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && 
+                      isValidId(readingId) && 
+                      isValidReading(request.resource.data) &&
+                      request.resource.data.userId == request.auth.uid;
+                      
+      allow update: if isSignedIn() && 
+                      isValidId(readingId) && 
+                      resource.data.userId == request.auth.uid &&
+                      isValidReading(request.resource.data) &&
+                      request.resource.data.userId == resource.data.userId;
+                      
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

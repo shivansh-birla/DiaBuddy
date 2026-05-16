@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "Reading": {
+      "title": "Glucose Reading",
+      "description": "A blood sugar or HbA1c reading with optional insulin dose.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user who owns this reading." },
+        "value": { "type": "number", "description": "Glucose level in mg/dL or HbA1c percentage." },
+        "type": { "type": "string", "enum": ["fasting", "post-meal", "hba1c"], "description": "Type of reading." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the reading was taken." },
+        "insulin": { "type": "number", "description": "Insulin dose taken (optional)." },
+        "notes": { "type": "string", "description": "Additional notes (meal contents, etc)." },
+        "mealTime": { "type": "string", "description": "Context for post-meal readings (e.g. 'lunch', 'dinner')." }
+      },
+      "required": ["userId", "value", "type", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/readings/{readingId}": {
+      "schema": "Reading",
+      "description": "User glucose and insulin logs."
+    }
+  }
+}
